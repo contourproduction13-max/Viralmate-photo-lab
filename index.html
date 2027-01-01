@@ -2,132 +2,101 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f8fb">
-<title>VIRALMATE PHOTO LAB</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Photo Lab — Colour Replace</title>
 <style>
-:root{--ink:#18202b;--muted:#667085;--line:#e4e7ec;--bg:#f7f8fb;--card:#fff;--accent:#176b87;--soft:#eaf5f8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:17px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
-.brand{font-weight:850;letter-spacing:.04em;font-size:17px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
-main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 14px #18202b08}
-h2{font-size:15px;margin:0 0 10px}p{margin:7px 0;color:var(--muted);font-size:13px}
-.actions{display:flex;flex-wrap:wrap;gap:8px}
-button,.upload{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 12px;border-radius:10px;font-weight:650;font-size:13px;cursor:pointer}
-button.primary{background:var(--accent);color:white;border-color:var(--accent)}
-button:active{transform:scale(.98)}button:disabled{opacity:.4}
-input[type=file]{display:none}
-.stage{background:#eef1f5;border-radius:12px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-canvas{display:block;max-width:100%;max-height:65vh;touch-action:none}
-.empty{text-align:center;padding:35px 18px;color:#697586}.empty strong{display:block;color:#344054;margin-bottom:5px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.control{display:grid;gap:5px;margin:10px 0}.control label{font-size:12px;font-weight:700;color:#475467;display:flex;justify-content:space-between}
-input[type=range],select{width:100%;accent-color:var(--accent)}
-select{padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
-.note{background:var(--soft);border-radius:10px;padding:10px;font-size:12px;color:#28566a}
-.status{font-size:12px;color:var(--muted);min-height:18px}
-@media(min-width:760px){main{grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);align-items:start}.editor{grid-row:span 2}.stage{min-height:480px}}
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;padding:16px;max-width:760px;margin:auto}
+h1{font-size:23px;margin:4px 0}p{color:#596579;font-size:13px;margin:5px 0 14px}
+.panel{background:white;border:1px solid #dce2eb;border-radius:16px;padding:13px;margin:12px 0;box-shadow:0 3px 14px #18243a0a}
+button,.filelabel{border:0;border-radius:10px;padding:11px 13px;background:#182b49;color:white;font-weight:650;font-size:14px;display:inline-block}
+button.secondary{background:#e9eef6;color:#172033}button:disabled{opacity:.4}
+input[type=file]{display:none}input[type=range]{width:100%;accent-color:#2368c9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#e8edf4;border-radius:12px;touch-action:none}
+small{color:#647087;display:block;margin-top:7px;line-height:1.4}
+.swatch{width:32px;height:32px;border:1px solid #aab3c1;border-radius:8px;display:inline-block;vertical-align:middle;margin-left:6px}
+.status{font-size:13px;color:#23549a;font-weight:600;min-height:20px}
 </style>
 </head>
 <body>
-<header><div class="brand">VIRALMATE PHOTO LAB</div><div class="sub">Offline-first creative experiment · Prototype 0.1</div></header>
-<main>
-<section class="panel editor">
-<h2>1. Your photo</h2>
-<div class="actions">
-<label class="upload primary" for="photo">Choose photo</label>
-<input id="photo" type="file" accept="image/*">
-<button id="reset">Reset</button><button id="rotate">Rotate 90°</button>
-<button id="download" class="primary" disabled>Export image</button>
+<h1>Photo Lab</h1>
+<p>Offline manual colour replacement. Your photo stays on this device.</p>
+
+<div class="panel">
+  <label class="filelabel" for="upload">Choose photo</label>
+  <input id="upload" type="file" accept="image/*">
+  <button id="reset" class="secondary">Reset selection</button>
+  <button id="undo" class="secondary">Undo edit</button>
 </div>
-<p>Choose a photo stored on your device. Editing happens locally in this browser.</p>
-<div class="stage" id="stage"><div class="empty" id="empty"><strong>Your canvas is waiting</strong>Choose a photo to begin.</div><canvas id="canvas" hidden></canvas></div>
-<div class="status" id="status" aria-live="polite">No photo loaded.</div>
-</section>
-<section class="panel">
-<h2>2. Image controls</h2>
-<div class="control"><label>Brightness <output id="bv">100%</output></label><input id="brightness" type="range" min="40" max="160" value="100"></div>
-<div class="control"><label>Contrast <output id="cv">100%</output></label><input id="contrast" type="range" min="40" max="180" value="100"></div>
-<div class="control"><label>Colour <output id="sv">100%</output></label><input id="saturation" type="range" min="0" max="200" value="100"></div>
-<div class="actions"><button id="mono">Black & white</button><button id="clearAdjust">Clear adjustments</button></div>
-</section>
-<section class="panel">
-<h2>3. Clothing concept overlay</h2>
-<p>Add a simple editable garment guide over the photo. This is a visual mock-up, not AI clothing replacement.</p>
-<div class="control"><label>Garment style</label><select id="garment"><option value="tee">T-shirt</option><option value="shirt">Long-sleeve shirt</option><option value="jacket">Jacket</option><option value="dress">Dress silhouette</option></select></div>
-<div class="control"><label>Garment colour</label><input id="garmentColor" type="color" value="#267b9b" style="width:100%;height:42px"></div>
-<div class="grid">
-<div class="control"><label>Width <output id="wv">42%</output></label><input id="width" type="range" min="15" max="85" value="42"></div>
-<div class="control"><label>Height <output id="hv">38%</output></label><input id="height" type="range" min="10" max="75" value="38"></div>
-<div class="control"><label>Horizontal <output id="xv">50%</output></label><input id="xpos" type="range" min="5" max="95" value="50"></div>
-<div class="control"><label>Vertical <output id="yv">43%</output></label><input id="ypos" type="range" min="5" max="90" value="43"></div>
+
+<div class="panel">
+  <div class="row">
+    <button id="paint" class="secondary">1. Paint area</button>
+    <button id="source" class="secondary">2. Pick colour to replace</button>
+    <button id="target" class="secondary">3. Pick new colour</button>
+  </div>
+  <small>Paint over any parts you want to edit. The brush is a circle, and you can change its size. Then tap the two colour buttons and pick both colours directly from the photo.</small>
+  <p>Brush size: <b id="brushVal">30</b> px</p>
+  <input id="brush" type="range" min="3" max="140" value="30">
+  <p>Colour tolerance: <b id="tolVal">35</b></p>
+  <input id="tolerance" type="range" min="0" max="130" value="35">
+  <div class="row">
+    <div>Replace <span id="sourceSwatch" class="swatch"></span></div>
+    <div>With <span id="targetSwatch" class="swatch"></span></div>
+  </div>
+  <small>Only pixels inside your painted area and close to the sampled “replace” colour will change. Lower tolerance is more precise; higher tolerance catches more shades.</small>
+  <button id="apply" style="width:100%;margin-top:12px" disabled>Replace colour in painted area</button>
 </div>
-<div class="actions"><button id="toggleGarment">Hide overlay</button><button id="removeGarment">Remove overlay</button></div>
-<div class="note">For a realistic fit, a future version needs an on-device pose/segmentation model and a garment-warping model. Hidden body shape cannot be reliably recovered from an oversized outfit; the editor should use visible evidence or measurements the person chooses to provide.</div>
-</section>
-<section class="panel">
-<h2>4. What works offline</h2>
-<p>Photo upload, rotate, colour adjustments, garment guide and export need no account, API or internet connection after this file is saved.</p>
-<p><b>Privacy:</b> your selected photo stays in this browser tab and is not uploaded anywhere.</p>
-</section>
-</main>
+
+<div class="panel">
+  <canvas id="canvas" width="900" height="600"></canvas>
+  <div class="status" id="status">Choose a photo to begin.</div>
+  <small>Tip: paint carefully around the clothing edges. You can use a small brush for detailed areas and a larger brush for broad areas.</small>
+</div>
+
+<div class="panel row">
+  <button id="save" disabled>Save edited PNG</button>
+  <button id="clear" class="secondary" disabled>Clear photo</button>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);
-const canvas=$('canvas'),ctx=canvas.getContext('2d');
-let img=null,rotation=0,showGarment=true,mono=false,baseW=0,baseH=0;
-const sliders=['brightness','contrast','saturation','width','height','xpos','ypos'];
-function say(t){$('status').textContent=t}
-function draw(){
- if(!img)return;
- const swap=Math.abs(rotation)%180===90;
- const max=1800,scale=Math.min(1,max/Math.max(img.width,img.height));
- const iw=Math.round(img.width*scale),ih=Math.round(img.height*scale);
- canvas.width=swap?ih:iw;canvas.height=swap?iw:ih;
- ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);
- ctx.filter=`brightness(${$('brightness').value}%) contrast(${$('contrast').value}%) saturate(${mono?0:$('saturation').value}%)`;
- ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.filter='none';ctx.restore();
- if(showGarment&&$('garment').value!=='none')drawGarment();
- canvas.hidden=false;$('empty').hidden=true;$('download').disabled=false;
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const upload=document.getElementById('upload'),brush=document.getElementById('brush'),tol=document.getElementById('tolerance');
+const statusEl=document.getElementById('status');
+let original=null,working=null,mask=null,mode='paint',drawing=false,last=null,sourceRGB=null,targetRGB=null,undoData=null;
+function say(s){statusEl.textContent=s}
+function swatch(el,c){el.style.background=c?'rgb('+c.join(',')+')':'#fff'}
+function hex(c){return c?'rgb('+c.join(',')+')':'not picked'}
+function setupImage(img){
+ const max=1800,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+ canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+ ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ original=ctx.getImageData(0,0,canvas.width,canvas.height);
+ working=new ImageData(new Uint8ClampedArray(original.data),original.width,original.height);
+ mask=new Uint8Array(canvas.width*canvas.height);
+ sourceRGB=null;targetRGB=null;swatch(document.getElementById('sourceSwatch'),null);swatch(document.getElementById('targetSwatch'),null);
+ document.getElementById('apply').disabled=true;document.getElementById('save').disabled=false;document.getElementById('clear').disabled=false;
+ mode='paint';say('Photo loaded. Paint the area you want to recolour.');
+ render();
 }
-function drawGarment(){
- const w=canvas.width*Number($('width').value)/100,h=canvas.height*Number($('height').value)/100;
- const cx=canvas.width*Number($('xpos').value)/100,top=canvas.height*Number($('ypos').value)/100;
- const x=cx-w/2,y=top,style=$('garment').value,color=$('garmentColor').value;
- ctx.save();ctx.globalAlpha=.78;ctx.fillStyle=color;ctx.strokeStyle='#102b38';ctx.lineWidth=Math.max(1,canvas.width*.002);
- ctx.beginPath();
- if(style==='dress'){ctx.moveTo(cx-w*.22,y);ctx.lineTo(cx+w*.22,y);ctx.lineTo(cx+w*.48,y+h);ctx.lineTo(cx-w*.48,y+h);ctx.closePath();}
- else{
-  const sleeve=style==='shirt'||style==='jacket';
-  ctx.moveTo(cx-w*.22,y);ctx.lineTo(cx-w*.42,y+h*.08);
-  ctx.lineTo(cx-w*(sleeve?.68:.5),y+h*.38);ctx.lineTo(cx-w*.43,y+h*.48);
-  ctx.lineTo(cx-w*.34,y+h*.32);ctx.lineTo(cx-w*.30,y+h);
-  ctx.lineTo(cx+w*.30,y+h);ctx.lineTo(cx+w*.34,y+h*.32);
-  ctx.lineTo(cx+w*.43,y+h*.48);ctx.lineTo(cx+w*(sleeve?.68:.5),y+h*.38);
-  ctx.lineTo(cx+w*.42,y+h*.08);ctx.lineTo(cx+w*.22,y);ctx.closePath();
- }
- ctx.fill();ctx.stroke();
- ctx.globalAlpha=.9;ctx.fillStyle='#ffffff';ctx.font=`${Math.max(10,canvas.width*.018)}px system-ui`;ctx.textAlign='center';
- ctx.fillText('GARMENT GUIDE',cx,y+h*.58);ctx.restore();
-}
-$('photo').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- if(!f.type.startsWith('image/')){say('Please choose an image file.');return;}
- const url=URL.createObjectURL(f);const next=new Image();
- next.onload=()=>{img=next;rotation=0;mono=false;resetControls();draw();say('Photo loaded locally. Nothing was uploaded.');URL.revokeObjectURL(url);};
- next.onerror=()=>say('Could not open that image.');next.src=url;
-});
-function resetControls(){['brightness','contrast','saturation'].forEach((id,i)=>$(id).value=[100,100,100][i]);mono=false;updateLabels();}
-function updateLabels(){['brightness','contrast','saturation'].forEach(id=>$(id[0]+'v').textContent=$(id).value+'%');$('wv').textContent=$('width').value+'%';$('hv').textContent=$('height').value+'%';$('xv').textContent=$('xpos').value+'%';$('yv').textContent=$('ypos').value+'%';}
-sliders.forEach(id=>$(id).addEventListener('input',()=>{updateLabels();draw();}));
-['garment','garmentColor'].forEach(id=>$(id).addEventListener('input',draw));
-$('rotate').onclick=()=>{if(!img)return;rotation=(rotation+90)%360;draw();};
-$('reset').onclick=()=>{if(!img)return;rotation=0;showGarment=true;$('garment').value='tee';$('width').value=42;$('height').value=38;$('xpos').value=50;$('ypos').value=43;resetControls();draw();say('Editor reset.');};
-$('mono').onclick=()=>{mono=!mono;draw();say(mono?'Black and white preview on.':'Colour preview restored.');};
-$('clearAdjust').onclick=()=>{resetControls();draw();};
-$('toggleGarment').onclick=()=>{showGarment=!showGarment;$('toggleGarment').textContent=showGarment?'Hide overlay':'Show overlay';draw();};
-$('removeGarment').onclick=()=>{showGarment=false;$('toggleGarment').textContent='Show overlay';draw();};
-$('download').onclick=()=>{if(!img)return;const a=document.createElement('a');a.download='viralmate-photo-lab.png';a.href=canvas.toDataURL('image/png');a.click();say('Exported PNG to your device.');};
-updateLabels();
+function render(){if(!working)return;ctx.putImageData(working,0,0);if(mask){ctx.save();ctx.fillStyle='rgba(35,115,255,.24)';for(let i=0;i<mask.length;i++){if(mask[i]){let x=i%canvas.width,y=(i/canvas.width)|0;ctx.fillRect(x,y,1,1)}}ctx.restore()}}
+upload.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f),img=new Image();img.onload=()=>{setupImage(img);URL.revokeObjectURL(url)};img.src=url});
+function point(e){let r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(canvas.width-1,(e.clientX-r.left)*canvas.width/r.width)),y:Math.max(0,Math.min(canvas.height-1,(e.clientY-r.top)*canvas.height/r.height))}}
+function paintAt(p){let radius=Number(brush.value)*canvas.width/canvas.getBoundingClientRect().width;let x0=Math.max(0,Math.floor(p.x-radius)),x1=Math.min(canvas.width-1,Math.ceil(p.x+radius)),y0=Math.max(0,Math.floor(p.y-radius)),y1=Math.min(canvas.height-1,Math.ceil(p.y+radius));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if((x-p.x)**2+(y-p.y)**2<=radius*radius)mask[y*canvas.width+x]=1;render()}
+canvas.addEventListener('pointerdown',e=>{if(!working)return;canvas.setPointerCapture(e.pointerId);let p=point(e);if(mode==='paint'){drawing=true;paintAt(p)}else{let x=Math.round(p.x),y=Math.round(p.y),i=(y*canvas.width+x)*4,c=[working.data[i],working.data[i+1],working.data[i+2]];if(mode==='source'){sourceRGB=c;swatch(document.getElementById('sourceSwatch'),c);say('Colour to replace: '+hex(c)+'. Now pick the new colour.')}else{targetRGB=c;swatch(document.getElementById('targetSwatch'),c);say('New colour: '+hex(c)+'. Ready to replace.')}mode='paint';document.getElementById('apply').disabled=!(sourceRGB&&targetRGB&&mask.some(v=>v));}}); 
+canvas.addEventListener('pointermove',e=>{if(drawing&&mode==='paint')paintAt(point(e))});
+canvas.addEventListener('pointerup',()=>{drawing=false;document.getElementById('apply').disabled=!(sourceRGB&&targetRGB&&mask&&mask.some(v=>v));});
+canvas.addEventListener('pointercancel',()=>drawing=false);
+document.getElementById('paint').onclick=()=>{mode='paint';say('Paint mode: drag your finger over the area to recolour.')};
+document.getElementById('source').onclick=()=>{if(!working)return mode='source';mode='source';say('Tap the photo colour you want to replace.')};
+document.getElementById('target').onclick=()=>{if(!working)return mode='target';mode='target';say('Tap the photo colour you want to use instead.')};
+brush.oninput=()=>document.getElementById('brushVal').textContent=brush.value;
+tol.oninput=()=>document.getElementById('tolVal').textContent=tol.value;
+document.getElementById('reset').onclick=()=>{if(!mask)return;mask.fill(0);document.getElementById('apply').disabled=true;render();say('Selection cleared. Paint a new area.')};
+document.getElementById('apply').onclick=()=>{if(!working||!sourceRGB||!targetRGB)return;undoData=new ImageData(new Uint8ClampedArray(working.data),working.width,working.height);let d=working.data,t=Number(tol.value),changed=0;for(let p=0;p<mask.length;p++){if(!mask[p])continue;let i=p*4,r=d[i],g=d[i+1],b=d[i+2],dist=Math.sqrt((r-sourceRGB[0])**2+(g-sourceRGB[1])**2+(b-sourceRGB[2])**2);if(dist<=t*2.2){let oldLum=.299*r+.587*g+.114*b,newLum=.299*targetRGB[0]+.587*targetRGB[1]+.114*targetRGB[2],factor=oldLum/Math.max(1,newLum);d[i]=Math.min(255,targetRGB[0]*factor);d[i+1]=Math.min(255,targetRGB[1]*factor);d[i+2]=Math.min(255,targetRGB[2]*factor);changed++}}mask.fill(0);render();document.getElementById('apply').disabled=true;say('Done. Recoloured '+changed+' pixels. You can repeat with another selection.')};
+document.getElementById('undo').onclick=()=>{if(!undoData)return;working=undoData;undoData=null;render();say('Last colour edit undone.')};
+document.getElementById('save').onclick=()=>{if(!working)return;let out=document.createElement('canvas');out.width=working.width;out.height=working.height;out.getContext('2d').putImageData(working,0,0);let a=document.createElement('a');a.download='photo-lab-edited.png';a.href=out.toDataURL('image/png');a.click()};
+document.getElementById('clear').onclick=()=>{working=null;original=null;mask=null;ctx.clearRect(0,0,canvas.width,canvas.height);canvas.width=900;canvas.height=600;document.getElementById('save').disabled=true;document.getElementById('clear').disabled=true;document.getElementById('apply').disabled=true;say('Choose a photo to begin.')};
 </script>
 </body></html>
