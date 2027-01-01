@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fb">
+<title>VIRALMATE PHOTO LAB</title>
+<style>
+:root{--ink:#18202b;--muted:#667085;--line:#e4e7ec;--bg:#f7f8fb;--card:#fff;--accent:#176b87;--soft:#eaf5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:17px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.brand{font-weight:850;letter-spacing:.04em;font-size:17px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 14px #18202b08}
+h2{font-size:15px;margin:0 0 10px}p{margin:7px 0;color:var(--muted);font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button,.upload{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 12px;border-radius:10px;font-weight:650;font-size:13px;cursor:pointer}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button:active{transform:scale(.98)}button:disabled{opacity:.4}
+input[type=file]{display:none}
+.stage{background:#eef1f5;border-radius:12px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+canvas{display:block;max-width:100%;max-height:65vh;touch-action:none}
+.empty{text-align:center;padding:35px 18px;color:#697586}.empty strong{display:block;color:#344054;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.control{display:grid;gap:5px;margin:10px 0}.control label{font-size:12px;font-weight:700;color:#475467;display:flex;justify-content:space-between}
+input[type=range],select{width:100%;accent-color:var(--accent)}
+select{padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.note{background:var(--soft);border-radius:10px;padding:10px;font-size:12px;color:#28566a}
+.status{font-size:12px;color:var(--muted);min-height:18px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);align-items:start}.editor{grid-row:span 2}.stage{min-height:480px}}
+</style>
+</head>
+<body>
+<header><div class="brand">VIRALMATE PHOTO LAB</div><div class="sub">Offline-first creative experiment · Prototype 0.1</div></header>
+<main>
+<section class="panel editor">
+<h2>1. Your photo</h2>
+<div class="actions">
+<label class="upload primary" for="photo">Choose photo</label>
+<input id="photo" type="file" accept="image/*">
+<button id="reset">Reset</button><button id="rotate">Rotate 90°</button>
+<button id="download" class="primary" disabled>Export image</button>
+</div>
+<p>Choose a photo stored on your device. Editing happens locally in this browser.</p>
+<div class="stage" id="stage"><div class="empty" id="empty"><strong>Your canvas is waiting</strong>Choose a photo to begin.</div><canvas id="canvas" hidden></canvas></div>
+<div class="status" id="status" aria-live="polite">No photo loaded.</div>
+</section>
+<section class="panel">
+<h2>2. Image controls</h2>
+<div class="control"><label>Brightness <output id="bv">100%</output></label><input id="brightness" type="range" min="40" max="160" value="100"></div>
+<div class="control"><label>Contrast <output id="cv">100%</output></label><input id="contrast" type="range" min="40" max="180" value="100"></div>
+<div class="control"><label>Colour <output id="sv">100%</output></label><input id="saturation" type="range" min="0" max="200" value="100"></div>
+<div class="actions"><button id="mono">Black & white</button><button id="clearAdjust">Clear adjustments</button></div>
+</section>
+<section class="panel">
+<h2>3. Clothing concept overlay</h2>
+<p>Add a simple editable garment guide over the photo. This is a visual mock-up, not AI clothing replacement.</p>
+<div class="control"><label>Garment style</label><select id="garment"><option value="tee">T-shirt</option><option value="shirt">Long-sleeve shirt</option><option value="jacket">Jacket</option><option value="dress">Dress silhouette</option></select></div>
+<div class="control"><label>Garment colour</label><input id="garmentColor" type="color" value="#267b9b" style="width:100%;height:42px"></div>
+<div class="grid">
+<div class="control"><label>Width <output id="wv">42%</output></label><input id="width" type="range" min="15" max="85" value="42"></div>
+<div class="control"><label>Height <output id="hv">38%</output></label><input id="height" type="range" min="10" max="75" value="38"></div>
+<div class="control"><label>Horizontal <output id="xv">50%</output></label><input id="xpos" type="range" min="5" max="95" value="50"></div>
+<div class="control"><label>Vertical <output id="yv">43%</output></label><input id="ypos" type="range" min="5" max="90" value="43"></div>
+</div>
+<div class="actions"><button id="toggleGarment">Hide overlay</button><button id="removeGarment">Remove overlay</button></div>
+<div class="note">For a realistic fit, a future version needs an on-device pose/segmentation model and a garment-warping model. Hidden body shape cannot be reliably recovered from an oversized outfit; the editor should use visible evidence or measurements the person chooses to provide.</div>
+</section>
+<section class="panel">
+<h2>4. What works offline</h2>
+<p>Photo upload, rotate, colour adjustments, garment guide and export need no account, API or internet connection after this file is saved.</p>
+<p><b>Privacy:</b> your selected photo stays in this browser tab and is not uploaded anywhere.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+let img=null,rotation=0,showGarment=true,mono=false,baseW=0,baseH=0;
+const sliders=['brightness','contrast','saturation','width','height','xpos','ypos'];
+function say(t){$('status').textContent=t}
+function draw(){
+ if(!img)return;
+ const swap=Math.abs(rotation)%180===90;
+ const max=1800,scale=Math.min(1,max/Math.max(img.width,img.height));
+ const iw=Math.round(img.width*scale),ih=Math.round(img.height*scale);
+ canvas.width=swap?ih:iw;canvas.height=swap?iw:ih;
+ ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);
+ ctx.filter=`brightness(${$('brightness').value}%) contrast(${$('contrast').value}%) saturate(${mono?0:$('saturation').value}%)`;
+ ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.filter='none';ctx.restore();
+ if(showGarment&&$('garment').value!=='none')drawGarment();
+ canvas.hidden=false;$('empty').hidden=true;$('download').disabled=false;
+}
+function drawGarment(){
+ const w=canvas.width*Number($('width').value)/100,h=canvas.height*Number($('height').value)/100;
+ const cx=canvas.width*Number($('xpos').value)/100,top=canvas.height*Number($('ypos').value)/100;
+ const x=cx-w/2,y=top,style=$('garment').value,color=$('garmentColor').value;
+ ctx.save();ctx.globalAlpha=.78;ctx.fillStyle=color;ctx.strokeStyle='#102b38';ctx.lineWidth=Math.max(1,canvas.width*.002);
+ ctx.beginPath();
+ if(style==='dress'){ctx.moveTo(cx-w*.22,y);ctx.lineTo(cx+w*.22,y);ctx.lineTo(cx+w*.48,y+h);ctx.lineTo(cx-w*.48,y+h);ctx.closePath();}
+ else{
+  const sleeve=style==='shirt'||style==='jacket';
+  ctx.moveTo(cx-w*.22,y);ctx.lineTo(cx-w*.42,y+h*.08);
+  ctx.lineTo(cx-w*(sleeve?.68:.5),y+h*.38);ctx.lineTo(cx-w*.43,y+h*.48);
+  ctx.lineTo(cx-w*.34,y+h*.32);ctx.lineTo(cx-w*.30,y+h);
+  ctx.lineTo(cx+w*.30,y+h);ctx.lineTo(cx+w*.34,y+h*.32);
+  ctx.lineTo(cx+w*.43,y+h*.48);ctx.lineTo(cx+w*(sleeve?.68:.5),y+h*.38);
+  ctx.lineTo(cx+w*.42,y+h*.08);ctx.lineTo(cx+w*.22,y);ctx.closePath();
+ }
+ ctx.fill();ctx.stroke();
+ ctx.globalAlpha=.9;ctx.fillStyle='#ffffff';ctx.font=`${Math.max(10,canvas.width*.018)}px system-ui`;ctx.textAlign='center';
+ ctx.fillText('GARMENT GUIDE',cx,y+h*.58);ctx.restore();
+}
+$('photo').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/')){say('Please choose an image file.');return;}
+ const url=URL.createObjectURL(f);const next=new Image();
+ next.onload=()=>{img=next;rotation=0;mono=false;resetControls();draw();say('Photo loaded locally. Nothing was uploaded.');URL.revokeObjectURL(url);};
+ next.onerror=()=>say('Could not open that image.');next.src=url;
+});
+function resetControls(){['brightness','contrast','saturation'].forEach((id,i)=>$(id).value=[100,100,100][i]);mono=false;updateLabels();}
+function updateLabels(){['brightness','contrast','saturation'].forEach(id=>$(id[0]+'v').textContent=$(id).value+'%');$('wv').textContent=$('width').value+'%';$('hv').textContent=$('height').value+'%';$('xv').textContent=$('xpos').value+'%';$('yv').textContent=$('ypos').value+'%';}
+sliders.forEach(id=>$(id).addEventListener('input',()=>{updateLabels();draw();}));
+['garment','garmentColor'].forEach(id=>$(id).addEventListener('input',draw));
+$('rotate').onclick=()=>{if(!img)return;rotation=(rotation+90)%360;draw();};
+$('reset').onclick=()=>{if(!img)return;rotation=0;showGarment=true;$('garment').value='tee';$('width').value=42;$('height').value=38;$('xpos').value=50;$('ypos').value=43;resetControls();draw();say('Editor reset.');};
+$('mono').onclick=()=>{mono=!mono;draw();say(mono?'Black and white preview on.':'Colour preview restored.');};
+$('clearAdjust').onclick=()=>{resetControls();draw();};
+$('toggleGarment').onclick=()=>{showGarment=!showGarment;$('toggleGarment').textContent=showGarment?'Hide overlay':'Show overlay';draw();};
+$('removeGarment').onclick=()=>{showGarment=false;$('toggleGarment').textContent='Show overlay';draw();};
+$('download').onclick=()=>{if(!img)return;const a=document.createElement('a');a.download='viralmate-photo-lab.png';a.href=canvas.toDataURL('image/png');a.click();say('Exported PNG to your device.');};
+updateLabels();
+</script>
+</body></html>
